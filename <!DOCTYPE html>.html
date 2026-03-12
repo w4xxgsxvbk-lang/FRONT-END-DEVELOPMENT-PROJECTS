@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta charset="UTF-8">
+<title>Hostel Food Voting</title>
+
+<style>
+
+/* ================= CO1 =================
+HTML Structure + Basic CSS Styling
+======================================= */
+
+body{
+margin:0;
+font-family:Segoe UI;
+background:#F6F4F1;
+color:#1E1E1E;
+}
+
+.page{
+display:none;
+padding:30px;
+}
+
+.active{
+display:block;
+}
+
+/* NAVBAR */
+
+nav{
+background:#4F6D7A;
+color:white;
+padding:15px 25px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+nav button{
+background:#F95C4B;
+border:none;
+padding:10px 16px;
+border-radius:6px;
+cursor:pointer;
+color:white;
+font-weight:bold;
+margin-left:10px;
+}
+
+/* LOGIN */
+
+.loginBox{
+width:360px;
+margin:auto;
+background:white;
+padding:35px;
+border-radius:12px;
+box-shadow:0 10px 25px rgba(0,0,0,0.15);
+text-align:center;
+}
+
+.loginBox input{
+width:90%;
+padding:12px;
+margin:10px;
+border:1px solid #ccc;
+border-radius:6px;
+}
+
+/* ================= CO3 =================
+Advanced CSS Layout (Flexbox + Grid)
+======================================= */
+
+.prefWrap{
+display:flex;
+height:60vh;
+}
+
+.prefBox{
+flex:1;
+display:flex;
+justify-content:center;
+align-items:center;
+font-size:32px;
+font-weight:bold;
+cursor:pointer;
+transition:0.3s;
+}
+
+.veg{
+background:#9FD356;
+}
+
+.nonveg{
+background:#F95C4B;
+color:white;
+}
+
+.prefBox:hover{
+transform:scale(1.05);
+}
+
+.layout{
+display:flex;
+}
+
+.menu{
+flex:3;
+}
+
+.side{
+flex:1;
+margin-left:20px;
+background:#E4DED2;
+padding:15px;
+border-radius:10px;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+gap:20px;
+margin-top:20px;
+}
+
+.card{
+background:#E4DED2;
+padding:15px;
+border-radius:12px;
+text-align:center;
+box-shadow:0 5px 10px rgba(0,0,0,0.1);
+}
+
+.voteBtn{
+background:#F95C4B;
+border:none;
+padding:10px 14px;
+color:white;
+border-radius:6px;
+cursor:pointer;
+}
+
+.menuBtns button{
+background:#4F6D7A;
+color:white;
+border:none;
+padding:12px 18px;
+margin:10px;
+border-radius:6px;
+cursor:pointer;
+}
+
+.result{
+background:#E4DED2;
+padding:15px;
+border-radius:10px;
+margin:10px 0;
+}
+
+.dashboard{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+gap:20px;
+margin-top:20px;
+}
+
+</style>
+</head>
+
+<body>
+
+<nav>
+
+<h2>Hostel Food Voting</h2>
+
+<div>
+<button onclick="showPage('today')">Today's Menu</button>
+<button onclick="logout()">Logout</button>
+</div>
+
+</nav>
+
+<!-- ================= CO2 =================
+Forms & Input Handling
+======================================= -->
+
+<div id="login" class="page active">
+
+<div class="loginBox">
+
+<h2>Login</h2>
+
+<input id="user" placeholder="Username"><br>
+<input id="pass" type="password" placeholder="Password (12345)"><br>
+
+<button onclick="studentLogin()">Student Login</button>
+
+<br><br>
+
+<button onclick="chefLogin()">Chef Login</button>
+
+</div>
+
+</div>
+
+<!-- FOOD PREFERENCE -->
+
+<div id="pref" class="page">
+
+<h2>Select Food Preference</h2>
+
+<div class="prefWrap">
+
+<div class="prefBox veg" onclick="setPref('veg')">VEG</div>
+<div class="prefBox nonveg" onclick="setPref('nonveg')">NON-VEG</div>
+
+</div>
+
+</div>
+
+<!-- DASHBOARD -->
+
+<div id="dash" class="page">
+
+<h2 id="userLabel"></h2>
+
+<div class="menuBtns" id="menuBtns"></div>
+
+<div class="layout">
+
+<div class="menu">
+<div id="menuArea"></div>
+</div>
+
+<div class="side">
+
+<h3>Mandatory Items</h3>
+
+<ul>
+<li>White Rice</li>
+<li>Flavoured Rice</li>
+<li>Curd</li>
+<li>Papad</li>
+</ul>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- TODAY MENU -->
+
+<div id="today" class="page">
+
+<h2>Today's Final Menu</h2>
+
+<div id="todayList"></div>
+
+</div>
+
+<!-- CHEF DASHBOARD -->
+
+<div id="chef" class="page">
+
+<h2>Chef Dashboard</h2>
+
+<div class="dashboard">
+
+<div class="card">
+<h3>Breakfast Winner</h3>
+<p id="chefBreakfast"></p>
+</div>
+
+<div class="card">
+<h3>Snack Winner</h3>
+<p id="chefSnack"></p>
+</div>
+
+<div class="card">
+<h3>Veg Lunch Winner</h3>
+<p id="chefLunchVeg"></p>
+</div>
+
+<div class="card">
+<h3>Non-Veg Lunch Winner</h3>
+<p id="chefLunchNon"></p>
+</div>
+
+<div class="card">
+<h3>Veg Dinner Winner</h3>
+<p id="chefDinnerVeg"></p>
+</div>
+
+<div class="card">
+<h3>Non-Veg Dinner Winner</h3>
+<p id="chefDinnerNon"></p>
+</div>
+
+</div>
+
+<br>
+
+<h3>Add Chef Special</h3>
+
+<input id="specialInput">
+<button onclick="addSpecial()">Add</button>
+
+</div>
+
+<script>
+
+/* ================= CO4 =================
+JavaScript DOM + Interactivity
+======================================= */
+
+let currentUser=""
+let pref=""
+let special=""
+
+/* LOGIN */
+
+function studentLogin(){
+
+if(pass.value!="12345"){
+alert("Password is 12345")
+return
+}
+
+currentUser=user.value
+
+showPage("pref")
+
+}
+
+function chefLogin(){
+
+showPage("chef")
+updateChef()
+
+}
+
+/* MENU DATA */
+
+const menu={
+
+breakfast:[
+"Idli","Dosa","Upma","Poha","Medhu Vada",
+"Pesarattu","Aloo Paratha","Appam","Sabudana Khichdi","Chole Bhature"
+],
+
+snack:[
+"Samosa","Mirchi Bajji","Pakodi","Punugulu","Bonda",
+"Pani Puri","Pav Bhaji","Chaat","Corn Cutlet","Spring Roll"
+],
+
+lunchVeg:[
+"Paneer Butter Masala","Chana Masala","Palak Paneer","Dal Makhani","Aloo Gobi",
+"Veg Biryani","Mix Veg Curry","Rajma Masala","Kadai Paneer","Mushroom Curry"
+],
+
+lunchNon:[
+"Butter Chicken","Chicken Biryani","Egg Curry","Fish Curry","Chicken Tikka",
+"Mutton Rogan Josh","Chicken Fry","Chicken Curry","Prawn Curry","Egg Masala"
+],
+
+dinnerVeg:[
+"Palak Paneer","Chana Masala","Dal Fry","Veg Biryani","Paneer Curry",
+"Aloo Gobi","Mix Veg","Rajma","Mushroom Curry","Kadai Paneer"
+],
+
+dinnerNon:[
+"Chicken Curry","Butter Chicken","Egg Curry","Fish Fry","Chicken Tikka",
+"Mutton Curry","Chicken Roast","Prawn Curry","Egg Masala","Chicken Masala"
+]
+
+}
+
+/* RESET VOTES */
+
+let votes={}
+let voted={}
+
+for(let m in menu){
+
+votes[m]={}
+voted[m]={}
+
+menu[m].forEach(item=>{
+votes[m][item]=0
+})
+
+}
+
+/* PREFERENCE */
+
+function setPref(p){
+
+pref=p
+
+userLabel.innerText="Logged in as "+currentUser+" ("+p+")"
+
+let buttons=""
+
+buttons+=`<button onclick="openMenu('breakfast')">Breakfast</button>`
+buttons+=`<button onclick="openMenu('snack')">Snacks</button>`
+
+if(p==="veg"){
+
+buttons+=`<button onclick="openMenu('lunchVeg')">Veg Lunch</button>`
+buttons+=`<button onclick="openMenu('dinnerVeg')">Veg Dinner</button>`
+
+}else{
+
+buttons+=`<button onclick="openMenu('lunchNon')">Non-Veg Lunch</button>`
+buttons+=`<button onclick="openMenu('dinnerNon')">Non-Veg Dinner</button>`
+
+}
+
+menuBtns.innerHTML=buttons
+
+menuArea.innerHTML=""
+
+showPage("dash")
+
+}
+
+/* SHOW MENU */
+
+function openMenu(type){
+
+let html="<div class='grid'>"
+
+menu[type].forEach(item=>{
+
+html+=`
+
+<div class="card">
+
+<h3>${item}</h3>
+
+<p>Votes: ${votes[type][item]}</p>
+
+<button class="voteBtn" onclick="vote('${type}','${item}')">Vote</button>
+
+</div>
+
+`
+
+})
+
+html+="</div>"
+
+menuArea.innerHTML=html
+
+}
+
+/* VOTING */
+
+function vote(type,item){
+
+if(voted[type][currentUser]){
+alert("Already voted here")
+return
+}
+
+votes[type][item]++
+voted[type][currentUser]=true
+
+openMenu(type)
+
+}
+
+/* WINNER LOGIC */
+
+function getWinner(obj){
+
+let arr=Object.entries(obj)
+
+arr.sort((a,b)=>b[1]-a[1])
+
+if(arr.length===0) return "No votes yet"
+
+if(arr[0][1]===0) return "No votes yet"
+
+return arr[0][0]
+
+}
+
+/* TODAY MENU */
+
+function showToday(){
+
+let html=""
+
+html+=`<div class="result">Breakfast Winner: ${getWinner(votes.breakfast)}</div>`
+html+=`<div class="result">Snack Winner: ${getWinner(votes.snack)}</div>`
+html+=`<div class="result">Veg Lunch Winner: ${getWinner(votes.lunchVeg)}</div>`
+html+=`<div class="result">Non-Veg Lunch Winner: ${getWinner(votes.lunchNon)}</div>`
+html+=`<div class="result">Veg Dinner Winner: ${getWinner(votes.dinnerVeg)}</div>`
+html+=`<div class="result">Non-Veg Dinner Winner: ${getWinner(votes.dinnerNon)}</div>`
+
+if(special!=""){
+html+=`<div class="result"><b>Chef Special:</b> ${special}</div>`
+}
+
+todayList.innerHTML=html
+
+}
+
+/* CHEF DASHBOARD */
+
+function updateChef(){
+
+chefBreakfast.innerText=getWinner(votes.breakfast)
+chefSnack.innerText=getWinner(votes.snack)
+chefLunchVeg.innerText=getWinner(votes.lunchVeg)
+chefLunchNon.innerText=getWinner(votes.lunchNon)
+chefDinnerVeg.innerText=getWinner(votes.dinnerVeg)
+chefDinnerNon.innerText=getWinner(votes.dinnerNon)
+
+}
+
+/* CHEF SPECIAL */
+
+function addSpecial(){
+
+special=specialInput.value
+
+alert("Special added!")
+
+showToday()
+
+}
+
+/* PAGE NAVIGATION */
+
+function showPage(id){
+
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"))
+
+document.getElementById(id).classList.add("active")
+
+showToday()
+
+}
+
+/* LOGOUT */
+
+function logout(){
+
+currentUser=""
+pref=""
+
+showPage("login")
+
+}
+
+</script>
+
+</body>
+</html>
